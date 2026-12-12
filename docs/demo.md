@@ -6,8 +6,8 @@ does this in minutes, with a full audit trail — the same pattern banks
 are now buying from Dataiku + Snowflake for FSI risk scoring."
 
 **Data & model (0:30-1:15):** Show `vendor_mandates.csv` — walk through
-one row. Run `train_model.py` live or show the printed metrics (87.9%
-accuracy / 0.965 AUC). Show `feature_importances.csv` — "compliance
+one row. Run `train_model.py` live or show the printed metrics (87.9% accuracy / 0.965 AUC — demo figures on
+synthetic data, not a claim about real vendors). Show `feature_importances.csv` — "compliance
 flags and data quality dominate the decision, which matches how a real
 committee would reason."
 
@@ -23,6 +23,6 @@ recommendation six months later."
 "v1 is this repo. v2 adds real anonymized data and human-override
 capture. v3 wires this into the actual committee workflow tool with
 enterprise guardrails — cost caps, PII redaction, sign-off gates."
-Close: "This is the same type of engagement I delivered at Natixis on
-broker/data-provider selection — here it's public, synthetic, and
-PM-narrated so you can see both the build and the thinking."
+Close: "This is inspired by a real-world vendor-selection problem — here it's
+public, synthetic, and PM-narrated so you can see both the build and the
+thinking."

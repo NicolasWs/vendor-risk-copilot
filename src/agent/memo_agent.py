@@ -1,9 +1,10 @@
 """
 Explainability + memo agent — the "PM-facing" layer on top of the model.
 
-Does NOT require an LLM API key to run (uses a deterministic template
-renderer by default so the project works offline/CI); if OPENAI_API_KEY
-is set, it will optionally use an LLM to polish the memo prose.
+Deterministic template renderer: no LLM, no API key and no network call is
+involved anywhere in this module, so the project runs offline and in CI. (An
+optional LLM "polish" step is a possible future extension; it is NOT
+implemented.)
 
 This mirrors the real workflow: a trading-ops / compliance committee
 doesn't want raw model probabilities, it wants a one-paragraph memo per
