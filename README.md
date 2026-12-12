@@ -20,6 +20,18 @@ the way a PM should: a one-page PRD first, then the smallest pipeline
 that proves the point, then an explainability layer a non-technical
 committee can actually read.
 
+## Why this matters (context from the industry)
+
+Broker and market-data vendor selection sits where two cost lines meet: trading commissions and market-data spend. The industry context as of 2025-2026:
+
+- Market data spend keeps climbing. Substantive Research & Expand Research report average renewal increases of **15% in 2024** for major data vendors while budgets grew about **2%** the same year, with some firms paying **up to 12× more than peers** for identical products ([The TRADE, Feb 2025](https://www.thetradenews.com/market-data-prices-officially-reach-unsustainable-levels-new-research-finds/)).
+- Firms overspend on market data by an estimated **~30%** because of opaque pricing and weak negotiation leverage ([Sia Partners, Jun 2025](https://www.sia-partners.com/en/insights/publications/rewriting-rules-market-data-management)).
+- More than half of asset managers (56%) cite **staying compliant with vendor contracts** as their top market-data administration challenge, and 84% plan to review data services and contracts within 24 months ([Cutter Associates MDA Benchmarking, Oct 2025](https://www.cutterassociates.com/news/cutter-associates-reveals-findings-from-2025-market-data-spend-and-administration-benchmarking-survey)).
+- On the research side, the FCA's 2025 "joint payments" reversal is pushing asset managers to re-tender and re-vote brokers: 87% of surveyed firms expect at least half of research budgets to become client-funded within two years ([Substantive Research, Jul 2025](https://substantiveresearch.com/insights-and-press/buy-side-survey-reveals-mifid-ii-reversal-as-europe-moves-back-to-csas/), [Nov 2025](https://substantiveresearch.com/insights-and-press/buy-side-survey-confirms-that-uk-eu-regulators-were-right-to-soften-mifid-ii/)). Every re-tender is a vendor-selection season.
+- Regulators are converging on the same requirement for AI in these decisions: the FSB's final report on sound practices for responsible AI adoption (Oct 2025) insists on explainability, human oversight and third-party risk management ([FSB, Oct 2025](https://fsb.org/uploads/P151026-1.pdf)), and BoE/FCA survey work finds 80% of firms already use some form of AI agent but only 2% grant broad autonomy ([BoE/FCA AI in UK Financial Services survey, Oct 2026](https://www.bankofengland.co.uk/report/2026/artificial-intelligence-in-uk-financial-services-2026)).
+
+The pattern this repo demonstrates — a model scores, an agent explains in plain English, everything is logged, a human committee signs off — is exactly the "rationed autonomy" regulators and industry writers describe. This repo's specific contribution is showing the full loop, memo and audit trail included, on data anyone can regenerate.
+
 ## What it does
 
 1. **`src/pipeline/generate_data.py`** — synthesizes 1,200 realistic
