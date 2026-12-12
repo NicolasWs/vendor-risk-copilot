@@ -3,8 +3,8 @@
 **A governed AI agent that recommends, explains, and audits broker /
 data-vendor selection decisions for capital-markets trading desks.**
 
- This project reproduces, on fully synthetic data, the shape
-of a real-world broker & data-provider selection problem.
+This project is **inspired by a real-world vendor-selection problem; all
+data is synthetic.**
 
 ## Why this project exists
 
@@ -35,28 +35,62 @@ committee can actually read.
 3. **`src/agent/memo_agent.py`** — the "last mile" most ML projects
    skip. Converts model output into a committee-readable recommendation
    memo per vendor/mandate: APPROVE / DECLINE-ESCALATE, confidence,
-   top decision drivers, explicit risk flags, and an append-only audit
-   log (`data/agent_audit_log.jsonl`) of every input/output pair —
+   top decision drivers, explicit risk flags, and an audit log
+   (`data/agent_audit_log.jsonl`) of every input/output pair —
    the governance pattern enterprise AI buyers are asking for in 2026.
-4. **`dataiku/`** — equivalent flow built in Dataiku DSS (Free Edition),
-   screenshots + exported flow, for readers who want to see the no-code
-   version of the same pipeline.
+   The memo is rendered by a deterministic template: no LLM and no API
+   key are involved. Audit entries are only ever appended while a run is
+   in progress; the script entry point (`python src/agent/memo_agent.py`)
+   deletes the previous log when it starts, so each demo run begins with
+   a fresh file ("append-only" holds *within* a run, not across runs).
+4. **`src/eval/run_eval.py`** — a small regression check of the memo
+   agent against a 6-case golden set (see the caveat under *Evaluation*).
 
-## Results (this run)
+## Results (demo figures, synthetic data)
 
-- 1,200 synthetic rows, 45% historical approval rate
-- RandomForest: **87.9% accuracy, 0.965 AUC** on held-out test set
-- Top approval drivers (global feature importance): compliance flags
-  (31%), data quality score (16%), fill rate (11%), cost (11%)
+These numbers are **demo figures on synthetic data**, not evidence that the
+model would predict real vendor decisions. The data generator draws every
+metric from a latent "vendor quality" factor and builds the approval label
+from those same fields plus noise, so the random forest is largely
+re-learning a rule the generator wrote. The figures show that the pipeline
+runs end to end; they say nothing about performance on real data.
+
+- 1,200 synthetic rows, 45% approval rate (label threshold set at the
+  55th percentile of a synthetic score)
+- RandomForest: **87.9% accuracy, 0.965 AUC** on the held-out test set
+  (240 rows). Seeds are fixed (1337) for data generation, the split and the
+  model; the figures were re-computed from a clean virtualenv with the
+  Quickstart below and came out identical (0.8792 / 0.965).
+- Top drivers (global feature importance, in the synthetic data):
+  compliance flags (31%), data quality score (16%), fill rate (11%),
+  cost (11%)
 - Sample memo (see `data/sample_memos.json` for all 20):
 
   > Recommendation: DECLINE / ESCALATE (96% model confidence) for
   > Baskerville Markets on Derivatives mandates, APAC region. Key
   > drivers: compliance_flags_12m = 2; data_quality_score = 65.7;
-  > fill_rate = 0.89. Risk flags: SLA breach rate 9.5% above 8%
+  > fill_rate = 0.8944. Risk flags: SLA breach rate 9.5% above 8%
   > threshold. This assessment is model-generated from historical
   > vendor performance data and should be reviewed by the trading-ops
   > committee before final sign-off.
+
+## Evaluation (and its limit)
+
+`python src/eval/run_eval.py` scores the memo agent on 6 hand-written cases
+and exits non-zero if a regression gate fails. It currently reports 6/6
+(100%) on outcome accuracy, tool precision and tool recall. **Read this as a
+regression guard, not as a quality result:** the expected answers in the
+golden set were written to match the same thresholds the agent applies
+(compliance flags > 2, SLA breach rate > 8%, data quality < 60), so the
+check is circular. It catches accidental changes to those rules; it does not
+show that the rules or the model are right.
+
+## Tests
+
+`pytest -q` runs 3 offline unit tests (no model, no generated data, no LLM
+key, no network; nothing is written under `data/`): the three flag
+thresholds, the APPROVE vs DECLINE / ESCALATE memo logic, and the
+append-only behaviour of the audit log within a run.
 
 ## Quickstart
 
@@ -65,15 +99,25 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 python src/pipeline/generate_data.py   # -> data/vendor_mandates.csv
-python src/pipeline/train_model.py     # -> data/scored_mandates.csv, metrics, feature importances
+python src/pipeline/train_model.py     # -> data/scored_mandates.csv, metrics, feature importances, data/model.joblib
 python src/agent/memo_agent.py         # -> data/sample_memos.json, audit log
+python src/eval/run_eval.py            # -> eval_data/eval_scorecard.json (regression gate)
+pytest -q                              # unit tests
 ```
+
+Run everything from the repository root. `data/model.joblib` is not
+committed (it is a binary pickle tied to library versions): `train_model.py`
+regenerates it, and `run_eval.py` needs it.
 
 ## Product artifacts
 
 - [`docs/PRD.md`](docs/PRD.md) — one-page PRD: problem, users, success
   metrics, v1→v3 roadmap
 - `docs/demo.md` — walkthrough script for a 3-minute demo video
+
+## License
+
+MIT — see [`LICENSE`](LICENSE). Copyright (c) 2026 Nicolas Wajs.
 
 ## Disclaimer
 
